@@ -5,6 +5,7 @@
 #include <exception>
 #include <iostream>
 #include <limits>
+#include <list>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -138,6 +139,40 @@ static void opcaoListarLivros(Biblioteca& biblioteca) {
     }
 }
 
+static void opcaoConsultarUsuario(Biblioteca& biblioteca) {
+    std::string cpf;
+
+    std::cout << "CPF: ";
+    std::cin >> cpf;
+
+    const Usuario* usuario = biblioteca.buscarUsuario(cpf);
+    if (usuario == nullptr) {
+        std::cout << "Usuario nao encontrado" << std::endl;
+        return;
+    }
+
+    std::cout << "CPF: " << usuario->getCpf() << std::endl;
+    std::cout << "Nome: " << usuario->getNome() << std::endl;
+    std::cout << "Livros emprestados:" << std::endl;
+
+    const std::list<std::string>& emprestados = usuario->getEmprestados();
+    if (emprestados.empty()) {
+        std::cout << "Nenhum livro emprestado" << std::endl;
+        return;
+    }
+
+    std::list<std::string>::const_iterator it = emprestados.begin();
+    while (it != emprestados.end()) {
+        const Livro* livro = biblioteca.buscarLivro(*it);
+        if (livro != nullptr) {
+            std::cout << livro->getTitulo() << " (" << *it << ")" << std::endl;
+        } else {
+            std::cout << *it << std::endl;
+        }
+        ++it;
+    }
+}
+
 static void menu(Biblioteca& biblioteca) {
     while (true) {
         std::cout << "1 - Cadastrar livro" << std::endl;
@@ -145,6 +180,7 @@ static void menu(Biblioteca& biblioteca) {
         std::cout << "3 - Registrar emprestimo" << std::endl;
         std::cout << "4 - Registrar devolucao" << std::endl;
         std::cout << "5 - Listar livros disponiveis" << std::endl;
+        std::cout << "6 - Consultar usuario" << std::endl;
         std::cout << "0 - Sair" << std::endl;
         std::cout << "Escolha uma opcao: ";
 
@@ -185,6 +221,11 @@ static void menu(Biblioteca& biblioteca) {
             }
         } else if (opcao == 5) {
             opcaoListarLivros(biblioteca);
+            if (!perguntarMaisAcao()) {
+                return;
+            }
+        } else if (opcao == 6) {
+            opcaoConsultarUsuario(biblioteca);
             if (!perguntarMaisAcao()) {
                 return;
             }

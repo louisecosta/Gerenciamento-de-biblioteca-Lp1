@@ -15,6 +15,16 @@ static bool todosDigitos(const std::string& texto) {
     return true;
 }
 
+static bool vazioOuSoEspacos(const std::string& texto) {
+    for (char c : texto) {
+        if (c != ' ' && c != '\t' && c != '\n' && c != '\r'
+            && c != '\f' && c != '\v') {
+            return false;
+        }
+    }
+    return true;
+}
+
 std::string Biblioteca::cadastrarLivro(const std::string& codigoBarras,
                                        const std::string& numeroChamada,
                                        const std::string& titulo,
@@ -33,6 +43,14 @@ std::string Biblioteca::cadastrarLivro(const std::string& codigoBarras,
 
     if (ano < 1 || ano > 2026) {
         throw std::invalid_argument("Ano invalido");
+    }
+
+    if (vazioOuSoEspacos(titulo)) {
+        throw std::invalid_argument("Titulo invalido");
+    }
+
+    if (vazioOuSoEspacos(autor)) {
+        throw std::invalid_argument("Autor invalido");
     }
 
     std::map<std::string, Livro>::const_iterator it = livros.begin();
@@ -65,6 +83,10 @@ std::string Biblioteca::cadastrarUsuario(const std::string& cpf,
                                          const std::string& nome) {
     if (cpf.size() != 11 || !todosDigitos(cpf) || todosIguais(cpf)) {
         throw std::invalid_argument("CPF invalido");
+    }
+
+    if (vazioOuSoEspacos(nome)) {
+        throw std::invalid_argument("Nome invalido");
     }
 
     if (usuarios.find(cpf) != usuarios.end()) {

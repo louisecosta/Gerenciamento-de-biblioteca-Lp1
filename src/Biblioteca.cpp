@@ -162,3 +162,11 @@ const Usuario* Biblioteca::buscarUsuario(const std::string& cpf) const {
     }
     return &it->second;
 }
+
+const std::map<std::string, Livro>& Biblioteca::getLivros() const {
+    return livros;
+}
+
+const std::map<std::string, Usuario>& Biblioteca::getUsuarios() const {
+    return usuarios;
+}

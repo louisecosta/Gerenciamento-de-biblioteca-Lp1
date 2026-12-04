@@ -1,5 +1,7 @@
 #include "Interface.hpp"
+#include "Arquivo.hpp"
 
+#include <exception>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -106,7 +108,7 @@ static void opcaoListarLivros(Biblioteca& biblioteca) {
     }
 }
 
-void executar(Biblioteca& biblioteca) {
+static void menu(Biblioteca& biblioteca) {
     while (true) {
         std::cout << "1 - Cadastrar livro" << std::endl;
         std::cout << "2 - Cadastrar usuario" << std::endl;
@@ -159,5 +161,18 @@ void executar(Biblioteca& biblioteca) {
         } else {
             std::cout << "Opcao invalida" << std::endl;
         }
+    }
+}
+
+void executar(Biblioteca& biblioteca) {
+    Arquivo arquivo; // usa dados.txt
+
+    // Carrega os dados ao iniciar, executa o menu e salva ao sair.
+    try {
+        arquivo.carregar(biblioteca);
+        menu(biblioteca);
+        arquivo.salvar(biblioteca);
+    } catch (const std::exception& e) {
+        std::cout << "Erro: " << e.what() << std::endl;
     }
 }

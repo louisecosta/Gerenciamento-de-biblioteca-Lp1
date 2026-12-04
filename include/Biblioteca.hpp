@@ -28,6 +28,10 @@ public:
     const Livro* buscarLivro(const std::string& codigoBarras) const;
     const Usuario* buscarUsuario(const std::string& cpf) const;
 
+    // Acesso somente leitura usado pela classe Arquivo ao salvar os dados.
+    const std::map<std::string, Livro>& getLivros() const;
+    const std::map<std::string, Usuario>& getUsuarios() const;
+
 private:
     std::map<std::string, Livro> livros;
     std::map<std::string, Usuario> usuarios;

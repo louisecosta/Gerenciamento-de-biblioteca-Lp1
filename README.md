@@ -55,8 +55,17 @@ Escreva com as suas palavras:
 ## Evolução
 
 ### Arquivo
+- **O que pedi à IA:** Pedi para criar uma classe própria (`Arquivo`) usando `<fstream>` para salvar os dados da biblioteca em `dados.txt` ao sair e carregar ao abrir, mantendo as outras classes sem acesso direto a arquivo. Também pedi que, se `dados.txt` não existisse na primeira execução, o sistema começasse vazio sem dar erro.
+- **O que encontrei ao ler o código:** A IA criou `Arquivo.hpp` e `Arquivo.cpp` com os métodos `salvar` e `carregar`, usando getters da `Biblioteca` para ler livros e usuários. Os registros são salvos separados por `;` com os prefixos `L` (livro), `U` (usuário) e `E` (empréstimo), escapando caracteres como `;` nos textos para não quebrar a leitura. Na `Interface`, o programa carrega antes do menu e salva ao sair, se houver erro no arquivo, ele exibe a mensagem e não abre o menu para não sobrescrever os dados.
+
+
 
 ### Exceções
+- **O que pedi à IA:** Pedi para substituir os retornos de erro em texto por exceções da `<stdexcept>`, `std::invalid_argument` para dados inválidos e `std::runtime_error` para regras violadas ou falhas de arquivo, deixando os `throw` nas classes e os `try`/`catch (const std::exception& e)` apenas na `Interface`. Para o ano do livro, pedi o uso de `std::stoi` rejeitando texto sobrando.
+- **O que encontrei ao ler o código:** Os `throw` foram colocados nos métodos de `Biblioteca` e `Arquivo`, e cada ação no menu da `Interface` ganhou seu próprio bloco `try`/`catch` que exibe `e.what()` sem encerrar o programa. Quando o usuário digita letras no ano, como `abc` ou `2020abc`, o sistema mostra `Ano invalido` e volta ao menu normalmente.
+
 
 ### Revisão
+- **O que a IA apontou, e os dois problemas que corrigi:** A revisão apontou 14 pontos, como o risco de truncar `dados.txt` antes de concluir a gravação, falta de número de linha em erros de regra na carga e campos vazios aceitos no cadastro. Corrigi dois problemas principais em commits separados: implementei a opção `6 - Consultar usuario` que estava faltando no menu, fazendo os exemplos `consulta.txt` e `cenario_completo.txt` funcionarem, e bloqueei o cadastro de título, autor e nome vazios ou só com espaços usando `std::invalid_argument`.
+- **Um problema que a IA apontou e eu não corrigi, e por quê:** Não corrigi o item que apontava que `Livro::operator<` compara apenas o título e pode deixar livros com títulos iguais em ordem variada no `std::sort`. Como a descrição do sistema pede apenas ordenação alfabética por título e cada exemplar é identificado pelo código de barras, criar um critério extra de desempate não era necessário.
 

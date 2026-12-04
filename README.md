@@ -51,3 +51,12 @@ Escreva com as suas palavras:
 - Um pedido que deu errado, o que veio errado e como você mudou o pedido: Quando fiz o DESCRICAO.md pela primeira vez, eu não tinha deixado algumas coisas claras, como  a ordem exata de verificação do empréstimo nem as mensagens de erro, e a IA apontou várias ambiguidades. Tive que mandar um novo pedido respondendo as perguntas dela e arrumar as regras exatas para ela não programar coisas erradas.
 
 - Uma coisa que a IA sugeriu e você recusou, e por quê: Na hora de planejar o loop do menu, a IA me deu duas sugestões que poderiam complicar a regra de saída. Eu recusei e pedi para ela seguir pelo caminho mais simples, perguntando apenas "(s/n)" depois de cada ação, onde o "n" encerra o programa. Para evitar complicar e fazer besteira.
+
+## Evolução
+
+### Arquivo
+
+### Exceções
+
+### Revisão
+

@@ -1,0 +1,10 @@
+# Executável
+/biblioteca
+/biblioteca.exe
+
+# Arquivos objeto
+*.o
+
+# Arquivos de dados na raiz (os testes em exemplos/ continuam visíveis)
+/*.txt
+!exemplos/*.txt

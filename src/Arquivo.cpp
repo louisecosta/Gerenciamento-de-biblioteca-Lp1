@@ -240,26 +240,17 @@ void Arquivo::carregar(Biblioteca& biblioteca) const {
 
             int ano = converterAno(campos[5], numeroLinha);
 
-            // Reaproveita as validacoes da Biblioteca: codigo, numero de
-            // chamada, ano, duplicidade e coerencia da obra.
-            std::string resposta = biblioteca.cadastrarLivro(
+            // Reaproveita as validacoes da Biblioteca. Se alguma regra falhar,
+            // a excecao sobe para a Interface, que e a unica camada com catch.
+            biblioteca.cadastrarLivro(
                 campos[1], campos[2], campos[3], campos[4], ano);
-
-            if (resposta != "Livro cadastrado com sucesso!") {
-                throw std::runtime_error(mensagemLinha(numeroLinha, resposta));
-            }
         } else if (tipo == "U") {
             if (campos.size() != 3) {
                 throw std::runtime_error(mensagemLinha(
                     numeroLinha, "registro U com numero de campos invalido"));
             }
 
-            std::string resposta =
-                biblioteca.cadastrarUsuario(campos[1], campos[2]);
-
-            if (resposta != "Usuario cadastrado com sucesso!") {
-                throw std::runtime_error(mensagemLinha(numeroLinha, resposta));
-            }
+            biblioteca.cadastrarUsuario(campos[1], campos[2]);
         } else if (tipo == "E") {
             if (campos.size() != 3) {
                 throw std::runtime_error(mensagemLinha(
@@ -289,12 +280,7 @@ void Arquivo::carregar(Biblioteca& biblioteca) const {
 
         // emprestar() atualiza o livro e a lista do usuario e reaplica as
         // regras de limite, disponibilidade e obra repetida.
-        std::string resposta = biblioteca.emprestar(campos[1], campos[2]);
-
-        if (resposta.compare(0, 4, "OK: ") != 0) {
-            throw std::runtime_error(mensagemLinha(
-                numerosDasLinhasDeEmprestimo[i], resposta));
-        }
+        biblioteca.emprestar(campos[1], campos[2]);
 
         ++i;
     }

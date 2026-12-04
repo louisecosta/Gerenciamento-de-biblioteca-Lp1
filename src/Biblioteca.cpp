@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <list>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -19,19 +20,19 @@ std::string Biblioteca::cadastrarLivro(const std::string& codigoBarras,
                                        const std::string& titulo,
                                        const std::string& autor, int ano) {
     if (codigoBarras.size() != 10 || !todosDigitos(codigoBarras)) {
-        return "Codigo de barras invalido";
+        throw std::invalid_argument("Codigo de barras invalido");
     }
 
     if (livros.find(codigoBarras) != livros.end()) {
-        return "Cadastro ja existente";
+        throw std::runtime_error("Cadastro ja existente");
     }
 
     if (numeroChamada.size() != 5 || !todosDigitos(numeroChamada)) {
-        return "Numero de chamada invalido";
+        throw std::invalid_argument("Numero de chamada invalido");
     }
 
     if (ano < 1 || ano > 2026) {
-        return "Ano invalido";
+        throw std::invalid_argument("Ano invalido");
     }
 
     std::map<std::string, Livro>::const_iterator it = livros.begin();
@@ -41,7 +42,7 @@ std::string Biblioteca::cadastrarLivro(const std::string& codigoBarras,
             && (existente.getTitulo() != titulo
                 || existente.getAutor() != autor
                 || existente.getAno() != ano)) {
-            return "Dados inconsistentes";
+            throw std::runtime_error("Dados inconsistentes");
         }
         ++it;
     }
@@ -63,11 +64,11 @@ static bool todosIguais(const std::string& texto) {
 std::string Biblioteca::cadastrarUsuario(const std::string& cpf,
                                          const std::string& nome) {
     if (cpf.size() != 11 || !todosDigitos(cpf) || todosIguais(cpf)) {
-        return "CPF invalido";
+        throw std::invalid_argument("CPF invalido");
     }
 
     if (usuarios.find(cpf) != usuarios.end()) {
-        return "Cadastro ja existente";
+        throw std::runtime_error("Cadastro ja existente");
     }
 
     Usuario novo(cpf, nome);
@@ -79,20 +80,20 @@ std::string Biblioteca::emprestar(const std::string& cpf,
                                   const std::string& codigoBarras) {
     std::map<std::string, Usuario>::iterator itUsuario = usuarios.find(cpf);
     if (itUsuario == usuarios.end()) {
-        return "Usuario nao encontrado";
+        throw std::runtime_error("Usuario nao encontrado");
     }
 
     if (!itUsuario->second.podeEmprestar()) {
-        return "Limite de empretimos atingido";
+        throw std::runtime_error("Limite de empretimos atingido");
     }
 
     std::map<std::string, Livro>::iterator itLivro = livros.find(codigoBarras);
     if (itLivro == livros.end()) {
-        return "Livro fora do acervo";
+        throw std::runtime_error("Livro fora do acervo");
     }
 
     if (!itLivro->second.estaDisponivel()) {
-        return "Livro indisponivel";
+        throw std::runtime_error("Livro indisponivel");
     }
 
     const std::list<std::string>& emprestados =
@@ -104,7 +105,7 @@ std::string Biblioteca::emprestar(const std::string& cpf,
         if (itEmprestado != livros.end()
             && itEmprestado->second.getNumeroChamada()
                    == itLivro->second.getNumeroChamada()) {
-            return "Usuario ja possui este livro";
+            throw std::runtime_error("Usuario ja possui este livro");
         }
         ++it;
     }
@@ -119,15 +120,27 @@ std::string Biblioteca::emprestar(const std::string& cpf,
 std::string Biblioteca::devolver(const std::string& codigoBarras) {
     std::map<std::string, Livro>::iterator itLivro = livros.find(codigoBarras);
     if (itLivro == livros.end()) {
-        return "Devolucao invalida";
+        throw std::runtime_error("Devolucao invalida");
     }
 
     if (itLivro->second.estaDisponivel()) {
-        return "Devolucao invalida";
+        throw std::runtime_error("Devolucao invalida");
     }
 
     std::map<std::string, Usuario>::iterator itUsuario =
         usuarios.find(itLivro->second.getCpfMutuario());
+    if (itUsuario == usuarios.end()) {
+        throw std::runtime_error("Dados inconsistentes");
+    }
+
+    // O livro aponta para um usuario que deve ter este codigo na lista.
+    const std::list<std::string>& emprestados =
+        itUsuario->second.getEmprestados();
+    if (std::find(emprestados.begin(), emprestados.end(), codigoBarras)
+        == emprestados.end()) {
+        throw std::runtime_error("Dados inconsistentes");
+    }
+
     itUsuario->second.removerEmprestimo(codigoBarras);
 
     itLivro->second.devolver();

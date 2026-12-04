@@ -1,9 +1,11 @@
 #include "Interface.hpp"
 #include "Arquivo.hpp"
 
+#include <cstddef>
 #include <exception>
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -44,16 +46,32 @@ static void opcaoCadastrarLivro(Biblioteca& biblioteca) {
     std::getline(std::cin, autor);
 
     std::cout << "Ano: ";
-    if (!(std::cin >> ano)) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    try {
+        std::string textoAno;
+        std::getline(std::cin, textoAno);
+
+        std::size_t pos = 0;
+        ano = std::stoi(textoAno, &pos);
+
+        // Rejeita entradas como "2020abc": stoi para no 'a' e pos fica
+        // menor que o tamanho do texto.
+        if (pos != textoAno.size()) {
+            throw std::invalid_argument("Ano invalido");
+        }
+    } catch (const std::exception& e) {
+        // Qualquer falha do stoi usa a mesma mensagem amigavel.
+        (void)e;
         std::cout << "Ano invalido" << std::endl;
         return;
     }
 
-    std::cout << biblioteca.cadastrarLivro(codigoBarras, numeroChamada,
-                                           titulo, autor, ano)
-              << std::endl;
+    try {
+        std::cout << biblioteca.cadastrarLivro(codigoBarras, numeroChamada,
+                                               titulo, autor, ano)
+                  << std::endl;
+    } catch (const std::exception& e) {
+        std::cout << e.what() << std::endl;
+    }
 }
 
 static void opcaoCadastrarUsuario(Biblioteca& biblioteca) {
@@ -67,7 +85,11 @@ static void opcaoCadastrarUsuario(Biblioteca& biblioteca) {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::getline(std::cin, nome);
 
-    std::cout << biblioteca.cadastrarUsuario(cpf, nome) << std::endl;
+    try {
+        std::cout << biblioteca.cadastrarUsuario(cpf, nome) << std::endl;
+    } catch (const std::exception& e) {
+        std::cout << e.what() << std::endl;
+    }
 }
 
 static void opcaoRegistrarEmprestimo(Biblioteca& biblioteca) {
@@ -80,7 +102,11 @@ static void opcaoRegistrarEmprestimo(Biblioteca& biblioteca) {
     std::cout << "Codigo de barras do livro: ";
     std::cin >> codigoBarras;
 
-    std::cout << biblioteca.emprestar(cpf, codigoBarras) << std::endl;
+    try {
+        std::cout << biblioteca.emprestar(cpf, codigoBarras) << std::endl;
+    } catch (const std::exception& e) {
+        std::cout << e.what() << std::endl;
+    }
 }
 
 static void opcaoRegistrarDevolucao(Biblioteca& biblioteca) {
@@ -89,7 +115,11 @@ static void opcaoRegistrarDevolucao(Biblioteca& biblioteca) {
     std::cout << "Codigo de barras do livro: ";
     std::cin >> codigoBarras;
 
-    std::cout << biblioteca.devolver(codigoBarras) << std::endl;
+    try {
+        std::cout << biblioteca.devolver(codigoBarras) << std::endl;
+    } catch (const std::exception& e) {
+        std::cout << e.what() << std::endl;
+    }
 }
 
 static void opcaoListarLivros(Biblioteca& biblioteca) {
@@ -167,12 +197,20 @@ static void menu(Biblioteca& biblioteca) {
 void executar(Biblioteca& biblioteca) {
     Arquivo arquivo; // usa dados.txt
 
-    // Carrega os dados ao iniciar, executa o menu e salva ao sair.
+    // Erro ao carregar impede abrir o menu, para nao salvar por cima do
+    // arquivo original com uma biblioteca incompleta.
     try {
         arquivo.carregar(biblioteca);
-        menu(biblioteca);
+    } catch (const std::exception& e) {
+        std::cout << "Erro ao carregar: " << e.what() << std::endl;
+        return;
+    }
+
+    menu(biblioteca);
+
+    try {
         arquivo.salvar(biblioteca);
     } catch (const std::exception& e) {
-        std::cout << "Erro: " << e.what() << std::endl;
+        std::cout << "Erro ao salvar: " << e.what() << std::endl;
     }
 }
